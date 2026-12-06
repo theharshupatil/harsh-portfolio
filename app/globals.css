@@ -1738,3 +1738,129 @@ a:focus-visible {
     box-shadow: 0 0 0 1px var(--rule-strong), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
   }
 }
+
+/* ───────────────────────── Circuit cursor ───────────────────────── */
+
+html.has-circuit-cursor,
+html.has-circuit-cursor * {
+  cursor: none !important;
+}
+
+.circuit-trace {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  pointer-events: none;
+}
+
+.circuit-reticle {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  color: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+  will-change: transform;
+}
+
+.circuit-reticle.is-visible {
+  opacity: 1;
+}
+
+.reticle-h,
+.reticle-v {
+  position: absolute;
+  background:
+    linear-gradient(currentColor, currentColor) left / calc(50% - 4px) 100% no-repeat,
+    linear-gradient(currentColor, currentColor) right / calc(50% - 4px) 100% no-repeat;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.reticle-h {
+  top: -0.75px;
+  left: -12px;
+  width: 24px;
+  height: 1.5px;
+}
+
+.reticle-v {
+  top: -12px;
+  left: -0.75px;
+  width: 1.5px;
+  height: 24px;
+  background:
+    linear-gradient(currentColor, currentColor) top / 100% calc(50% - 4px) no-repeat,
+    linear-gradient(currentColor, currentColor) bottom / 100% calc(50% - 4px) no-repeat;
+}
+
+.reticle-pin {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+  transform: scale(0.25) rotate(45deg);
+  opacity: 0;
+  transition: transform 180ms cubic-bezier(0.3, 1.4, 0.5, 1), opacity 140ms ease;
+}
+
+.reticle-readout {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  white-space: pre;
+  opacity: 0.85;
+  transition: opacity 140ms ease;
+}
+
+.circuit-reticle.is-live .reticle-readout {
+  opacity: 0;
+}
+
+.circuit-reticle.is-live .reticle-pin {
+  transform: scale(1) rotate(0deg);
+  opacity: 1;
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+
+.circuit-reticle.is-live .reticle-h {
+  transform: scaleX(1.5);
+  opacity: 0.55;
+}
+
+.circuit-reticle.is-live .reticle-v {
+  transform: scaleY(1.5);
+  opacity: 0.55;
+}
+
+.circuit-reticle.on-accent {
+  color: #ffffff;
+}
+
+.circuit-reticle.on-accent .reticle-pin {
+  box-shadow: none;
+}
+
+.circuit-reticle.is-down .reticle-pin {
+  transform: scale(0.75);
+  background: currentColor;
+}
+
+@media print {
+  .circuit-trace,
+  .circuit-reticle {
+    display: none !important;
+  }
+}

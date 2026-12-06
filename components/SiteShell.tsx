@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import CircuitCursor from "@/components/CircuitCursor";
 import SiteHeader from "@/components/SiteHeader";
 import { profile } from "@/lib/profile";
 
 export default function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="site-shell">
+      <CircuitCursor />
       <SiteHeader />
       {children}
       <footer className="site-footer">
