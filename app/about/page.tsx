@@ -1,50 +1,81 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PageIntro from "@/components/PageIntro";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Background, interests, and engineering philosophy.",
+  description:
+    "Harshvardhan Patil — Electrical Engineering at IIT Bombay, working on FPGAs, VLSI, computer architecture and embedded systems.",
 };
+
+const facts = [
+  { label: "Studying", value: "B.Tech Electrical Engineering, minor in Computer Science, IIT Bombay (2024 – 2028)" },
+  { label: "CPI", value: "8.26 / 10" },
+  { label: "Research", value: "High-Speed ICs & Communication Systems Lab, Prof. Shalabh Gupta" },
+  { label: "Team", value: "IIT Bombay Racing — Accumulator Management System" },
+  { label: "From", value: "Nanded, Maharashtra" },
+];
 
 export default function AboutPage() {
   return (
     <main className="page-shell about-page">
-      <PageIntro eyebrow="01 / ABOUT" title="Curiosity, made tangible.">
-        I am Harshvardhan Patil, an Electrical Engineering student at IIT
-        Bombay, interested in how computation takes shape in the physical
-        world.
+      <PageIntro eyebrow="01 / ABOUT" title="Logic, made physical.">
+        I&apos;m Harshvardhan Patil, a third-year Electrical Engineering student
+        at IIT Bombay. I think of myself as a computer architecture, FPGA and
+        digital design person who isn&apos;t afraid of a soldering iron.
       </PageIntro>
 
       <div className="about-body">
-        <p className="about-statement">
-          I move between the abstractions of software and the details of
-          hardware: measuring a circuit, reasoning about a cache, or asking how
-          a model should spend its computation.
-        </p>
+        <div>
+          <p className="about-statement">
+            I like the whole path from an idea to working silicon: write the
+            RTL, close timing, route the layout — then put it on a board and
+            watch it talk to the real world.
+          </p>
+          <dl className="fact-list">
+            {facts.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
         <div className="about-notes">
           <section>
-            <p className="eyebrow">01 — What holds my attention</p>
+            <p className="eyebrow">01 — Silicon and FPGAs</p>
             <p>
-              Instrumentation and signals. Computer architecture. VLSI design.
-              Machine reasoning. Different scales of the same question:
-              what is a system doing, and why?
+              I&apos;ve taken an FPGA fabric of my team&apos;s own design to a
+              routed 65 nm layout, built a standard-cell library from
+              transistors up, and I&apos;m now writing FPGA logic that reads
+              optical diagnostics for a research lab.{" "}
+              <Link className="inline-link" href="/projects">See the projects</Link>.
             </p>
           </section>
           <section>
-            <p className="eyebrow">02 — How I like to work</p>
+            <p className="eyebrow">02 — Architecture</p>
             <p>
-              Start with the behavior that needs explaining. Make the system
-              observable. Then connect each design decision to evidence rather
-              than intuition alone.
+              I care about where performance actually comes from: prefetchers
+              and replacement policies in ChampSim, cache-tiled kernels under
+              perf, and a systolic array to see how much of an accelerator is
+              just moving data around.
             </p>
           </section>
           <section>
-            <p className="eyebrow">03 — The through-line</p>
+            <p className="eyebrow">03 — Hardware that ships</p>
             <p>
-              I am drawn to engineering at the boundary between disciplines:
-              code that operates instruments, architecture that shapes
-              computation, and circuits that turn logic into a physical
-              object.
+              On IIT Bombay Racing I design the battery management system for a
+              Formula Student electric car — boards, firmware and cell models —
+              and in 2026 the team won Formula Student Portugal outright.{" "}
+              <Link className="inline-link" href="/experience">More on that</Link>.
+            </p>
+          </section>
+          <section>
+            <p className="eyebrow">04 — How I work</p>
+            <p>
+              Make the system observable first, then let measurements settle
+              the argument. The most interesting results are usually the ones
+              where a good idea made things slower.
             </p>
           </section>
         </div>

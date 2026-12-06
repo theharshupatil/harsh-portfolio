@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import SiteHeader from "@/components/SiteHeader";
+import { profile } from "@/lib/profile";
 
 export default function SiteShell({ children }: { children: ReactNode }) {
   return (
@@ -12,7 +13,11 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           Harshvardhan Patil
         </Link>
         <span>Electrical Engineering · IIT Bombay</span>
-        <Link href="/contact">Get in touch <span aria-hidden="true">↗</span></Link>
+        <span className="footer-links">
+          <a href={profile.github} rel="noreferrer" target="_blank">GitHub</a>
+          <a href={profile.linkedin} rel="noreferrer" target="_blank">LinkedIn</a>
+          <a href={`mailto:${profile.email}`}>Email</a>
+        </span>
       </footer>
     </div>
   );

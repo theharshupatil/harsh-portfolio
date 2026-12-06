@@ -29,11 +29,14 @@ export async function generateMetadata({
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = projects.find((item) => item.slug === slug);
+  const index = projects.findIndex((item) => item.slug === slug);
 
-  if (!project) {
+  if (index === -1) {
     notFound();
   }
+
+  const project = projects[index];
+  const next = projects[(index + 1) % projects.length];
 
   return (
     <main className="page-shell case-study">
@@ -41,43 +44,50 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <span aria-hidden="true">←</span> All projects
       </Link>
       <header className="case-heading">
-        <p className="eyebrow">
-          {project.number} / {project.discipline}
-        </p>
+        <p className="eyebrow">{project.discipline}</p>
         <h1 className="page-title">{project.title}</h1>
         <p className="page-lead">{project.summary}</p>
       </header>
 
+      <ul aria-label="Highlights" className="case-highlights">
+        {project.highlights.map((highlight) => (
+          <li key={highlight}>{highlight}</li>
+        ))}
+      </ul>
+
       <div className="case-layout">
         <div className="case-sections">
-          <section>
-            <p className="eyebrow">01 — The question</p>
-            <h2>Problem</h2>
-            <p>{project.problem}</p>
-          </section>
-          <section>
-            <p className="eyebrow">02 — The work</p>
-            <h2>What was built</h2>
-            <p>{project.build}</p>
-          </section>
-          <section>
-            <p className="eyebrow">03 — Under the hood</p>
-            <h2>Implementation</h2>
-            <p>{project.implementation}</p>
-          </section>
-          <section>
-            <p className="eyebrow">04 — Engineering notes</p>
-            <h2>Decisions &amp; challenges</h2>
-            <p>{project.engineeringNotes}</p>
-          </section>
-          <section>
-            <p className="eyebrow">05 — Evidence</p>
-            <h2>Outcome</h2>
-            <p>{project.verifiedOutcome}</p>
-          </section>
+          {project.sections.map((section, i) => (
+            <section key={section.title}>
+              <p className="eyebrow">{String(i + 1).padStart(2, "0")}</p>
+              <h2>{section.title}</h2>
+              {section.body && <p>{section.body}</p>}
+              {section.bullets && (
+                <ul className="case-bullets">
+                  {section.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
         </div>
 
         <aside className="case-aside">
+          <div>
+            <p className="eyebrow">When</p>
+            <p className="muted-copy">{project.period}</p>
+          </div>
+          <div>
+            <p className="eyebrow">Context</p>
+            <p className="muted-copy">{project.context}</p>
+          </div>
+          {project.status && (
+            <div>
+              <p className="eyebrow">Status</p>
+              <p className="muted-copy">{project.status}</p>
+            </div>
+          )}
           <div>
             <p className="eyebrow">Tools &amp; concepts</p>
             <ul className="case-tags">
@@ -86,24 +96,19 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               ))}
             </ul>
           </div>
-          <div>
-            <p className="eyebrow">Source</p>
-            {project.repository ? (
+          {project.repository && (
+            <div>
+              <p className="eyebrow">Source</p>
               <a
                 className="text-link"
                 href={project.repository}
                 rel="noreferrer"
                 target="_blank"
               >
-                Project repository <span aria-hidden="true">↗</span>
+                GitHub repository <span aria-hidden="true">↗</span>
               </a>
-            ) : (
-              <p className="muted-copy">
-                A repository link was not included with the supplied project
-                material.
-              </p>
-            )}
-          </div>
+            </div>
+          )}
         </aside>
       </div>
 
@@ -111,8 +116,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <Link className="text-link" href="/projects">
           ← All projects
         </Link>
-        <Link className="text-link" href="/contact">
-          Start a conversation <span aria-hidden="true">↗</span>
+        <Link className="text-link" href={`/projects/${next.slug}`}>
+          Next: {next.title} <span aria-hidden="true">→</span>
         </Link>
       </nav>
     </main>

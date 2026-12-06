@@ -15,11 +15,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Harshvardhan Patil — Engineer",
+    default: "Harshvardhan Patil — FPGA, VLSI & Embedded",
     template: "%s — Harshvardhan Patil",
   },
   description:
-    "Electrical Engineering at IIT Bombay. Exploring hardware, computation, and intelligent systems.",
+    "Harshvardhan Patil — Electrical Engineering at IIT Bombay. FPGA, VLSI, computer architecture and embedded systems.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
