@@ -14,6 +14,8 @@ export type ProjectCategory =
 
 export type Project = {
   slug: string;
+  /** Short label shown on the fabric tile (max 5 chars). */
+  code: string;
   title: string;
   category: ProjectCategory;
   discipline: string;
@@ -40,6 +42,7 @@ export const categories: ProjectCategory[] = [
 export const projects: Project[] = [
   {
     slug: "sfp-snoop",
+    code: "SFP",
     title: "sfp_snoop",
     category: "FPGA & Digital",
     discipline: "FPGA / I2C / OPTICAL DIAGNOSTICS",
@@ -105,6 +108,7 @@ export const projects: Project[] = [
   },
   {
     slug: "fso-alignment-controller",
+    code: "FSO",
     title: "FSO Angular-Alignment Controller",
     category: "FPGA & Digital",
     discipline: "FPGA / RESEARCH / FREE-SPACE OPTICS",
@@ -149,6 +153,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ogfpga",
+    code: "FPGA",
     title: "ogFPGA — an FPGA fabric as an ASIC",
     category: "VLSI",
     discipline: "VLSI / PHYSICAL DESIGN / FPGA ARCHITECTURE",
@@ -196,6 +201,7 @@ export const projects: Project[] = [
   },
   {
     slug: "iitb-racing-ams",
+    code: "AMS",
     title: "Accumulator Management System",
     category: "Embedded & Hardware",
     discipline: "EMBEDDED / BMS / PCB DESIGN",
@@ -250,6 +256,7 @@ export const projects: Project[] = [
   },
   {
     slug: "systolic-array-tpu",
+    code: "TPU",
     title: "Systolic-Array TPU",
     category: "FPGA & Digital",
     discipline: "DIGITAL DESIGN / ACCELERATORS",
@@ -282,6 +289,7 @@ export const projects: Project[] = [
   },
   {
     slug: "standard-cell-library",
+    code: "CELL",
     title: "Standard-Cell Library & 16-bit Adder",
     category: "VLSI",
     discipline: "VLSI / CUSTOM LAYOUT / RTL-TO-GDS",
@@ -317,6 +325,7 @@ export const projects: Project[] = [
   },
   {
     slug: "cache-prefetching-replacement",
+    code: "CACHE",
     title: "Cache Prefetching & Replacement",
     category: "Computer Architecture",
     discipline: "COMPUTER ARCHITECTURE / MEMORY SYSTEMS",
@@ -354,6 +363,7 @@ export const projects: Project[] = [
   },
   {
     slug: "clock-data-recovery",
+    code: "CDR",
     title: "10 Gbps Clock & Data Recovery",
     category: "Analog & Mixed-Signal",
     discipline: "MIXED-SIGNAL / HIGH-SPEED LINKS",
@@ -384,6 +394,7 @@ export const projects: Project[] = [
   },
   {
     slug: "risc-processor",
+    code: "RISC",
     title: "8-bit RISC Processor",
     category: "FPGA & Digital",
     discipline: "DIGITAL DESIGN / PROCESSORS",
@@ -418,6 +429,7 @@ export const projects: Project[] = [
   },
   {
     slug: "i2c-driver-8051",
+    code: "I2C",
     title: "Bare-Metal I2C Driver Stack",
     category: "Embedded & Hardware",
     discipline: "EMBEDDED / DRIVERS",
@@ -448,6 +460,7 @@ export const projects: Project[] = [
   },
   {
     slug: "inverted-pendulum",
+    code: "LQR",
     title: "Rotary Inverted Pendulum",
     category: "Embedded & Hardware",
     discipline: "CONTROLS / EMBEDDED",
@@ -475,6 +488,7 @@ export const projects: Project[] = [
   },
   {
     slug: "quadcopter",
+    code: "UAV",
     title: "Quadcopter UAV & Wireless Joystick",
     category: "Embedded & Hardware",
     discipline: "EMBEDDED / CONTROLS",
@@ -500,6 +514,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ecg-front-end",
+    code: "ECG",
     title: "ECG Analog Front-End",
     category: "Analog & Mixed-Signal",
     discipline: "ANALOG / BIOMEDICAL",
@@ -525,6 +540,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ai-for-qkd",
+    code: "QKD",
     title: "AI for Quantum Key Distribution",
     category: "ML & Software",
     discipline: "MACHINE LEARNING / QUANTUM SECURITY",
@@ -556,6 +572,7 @@ export const projects: Project[] = [
   },
   {
     slug: "codewars",
+    code: "GAME",
     title: "Codewars",
     category: "ML & Software",
     discipline: "GAME AI / PYTHON",
@@ -576,3 +593,9 @@ export const projects: Project[] = [
 ];
 
 export const featuredProjects = projects.filter((project) => project.featured);
+
+/** Application-note number, e.g. "AN-003", from a project's position in the list. */
+export function noteNumber(slug: string) {
+  const index = projects.findIndex((project) => project.slug === slug);
+  return `AN-${String(index + 1).padStart(3, "0")}`;
+}

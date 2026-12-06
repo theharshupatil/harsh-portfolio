@@ -1,5 +1,5 @@
 import { permanentRedirect } from "next/navigation";
 
-export default function ResearchPage() {
-  permanentRedirect("/experience");
+export default function Page() {
+  permanentRedirect("/#functional");
 }

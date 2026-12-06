@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import { profile } from "@/lib/profile";
@@ -9,14 +8,15 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <SiteHeader />
       {children}
       <footer className="site-footer">
-        <Link className="footer-signature" href="/">
-          Harshvardhan Patil
-        </Link>
-        <span>Electrical Engineering · IIT Bombay</span>
+        <span>© 2026 Harshvardhan Patil · HP-2028 datasheet, rev. *</span>
         <span className="footer-links">
-          <a href={profile.github} rel="noreferrer" target="_blank">GitHub</a>
-          <a href={profile.linkedin} rel="noreferrer" target="_blank">LinkedIn</a>
           <a href={`mailto:${profile.email}`}>Email</a>
+          <a href={profile.linkedin} rel="noreferrer" target="_blank">
+            LinkedIn
+          </a>
+          <a href={profile.github} rel="noreferrer" target="_blank">
+            GitHub
+          </a>
         </span>
       </footer>
     </div>

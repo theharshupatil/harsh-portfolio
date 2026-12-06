@@ -2,20 +2,17 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
-import PageIntro from "@/components/PageIntro";
 import ResumeActions from "@/components/ResumeActions";
 import { coursework, experience, profile, skillGroups } from "@/lib/profile";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Résumé",
-  description: "A concise, printable engineering résumé.",
+  description: "Harshvardhan Patil — one-page engineering résumé.",
 };
 
 const resumePdfPath = "/Harshvardhan-Patil-Resume.pdf";
-const hasResumePdf = existsSync(
-  join(process.cwd(), "public", resumePdfPath.slice(1))
-);
+const hasResumePdf = existsSync(join(process.cwd(), "public", resumePdfPath.slice(1)));
 
 const resumeProjects = [
   "sfp-snoop",
@@ -33,103 +30,100 @@ export default function ResumePage() {
     .filter((project) => project !== undefined);
 
   return (
-    <main className="page-shell resume-page">
-      <div className="resume-topline">
-        <PageIntro eyebrow="06 / RÉSUMÉ" title="Harshvardhan Patil">
-          {`Electrical Engineering · IIT Bombay · ${profile.email}`}
-        </PageIntro>
+    <main className="doc resume">
+      <header className="resume-head">
+        <div>
+          <h1>Harshvardhan Patil</h1>
+          <p>
+            Electrical Engineering, IIT Bombay ·{" "}
+            <a href={`mailto:${profile.email}`}>{profile.email}</a> · {profile.linkedinLabel} ·{" "}
+            {profile.githubLabel}
+          </p>
+        </div>
         <div className="resume-actions">
           <ResumeActions />
           {hasResumePdf && (
-            <a className="text-link" download href={resumePdfPath}>
-              Download PDF <span aria-hidden="true">↗</span>
+            <a className="btn" download href={resumePdfPath}>
+              Download PDF
             </a>
           )}
         </div>
-      </div>
+      </header>
 
       <section className="resume-section">
-        <p className="eyebrow">Education</p>
+        <h2>Education</h2>
         <div className="resume-entry">
-          <div>
-            <h2>Indian Institute of Technology Bombay</h2>
-            <p>B.Tech. Electrical Engineering, Minor in Computer Science · CPI 8.26 / 10</p>
-          </div>
-          <span>Jul 2024 – May 2028</span>
+          <h3>Indian Institute of Technology Bombay</h3>
+          <span className="when">Jul 2024 – May 2028</span>
+          <p>B.Tech. Electrical Engineering, Minor in Computer Science · CPI 8.26 / 10</p>
         </div>
       </section>
 
       <section className="resume-section">
-        <p className="eyebrow">Experience</p>
+        <h2>Experience</h2>
         {experience.map((item) => (
           <div className="resume-entry" key={item.role}>
-            <div>
-              <h2>{item.role}</h2>
-              <p>{item.organization}</p>
-              <ul className="resume-points">
-                {item.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </div>
-            <span>{item.period}</span>
+            <h3>{item.role}</h3>
+            <span className="when">{item.period}</span>
+            <p>{item.organization}</p>
+            <ul>
+              {item.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
           </div>
         ))}
       </section>
 
       <section className="resume-section">
-        <p className="eyebrow">Selected projects</p>
+        <h2>Selected projects</h2>
         {selected.map((project) => (
           <div className="resume-entry" key={project.slug}>
-            <div>
-              <h2>
-                <Link href={`/projects/${project.slug}`}>{project.title}</Link>
-              </h2>
-              <p>{project.summary}</p>
-            </div>
-            <span>
-              {project.period}
-              <br />
-              {project.context.split("·")[0]}
-            </span>
+            <h3>
+              <Link href={`/projects/${project.slug}`}>{project.title}</Link>
+            </h3>
+            <span className="when">{project.period}</span>
+            <p>{project.summary}</p>
           </div>
         ))}
       </section>
 
       <section className="resume-section">
-        <p className="eyebrow">Achievements</p>
-        <ul className="resume-points resume-focus-list">
-          <li>Formula Student Portugal 2026 — 1st Overall, EV and Driverless Cup (IIT Bombay Racing)</li>
-          <li>Formula Bharat 2026 — 3rd Overall, 1st Engineering Design (IIT Bombay Racing)</li>
-          <li>Top 30, STEMS 2024 · INChO qualifier, top 531 of 40,000+ · NSEP Maharashtra State Topper 2023</li>
-          <li>Codewars 2025 — top 50 of 600+, team lead</li>
-        </ul>
+        <h2>Achievements</h2>
+        <div className="resume-entry">
+          <ul>
+            <li>Formula Student Portugal 2026 — 1st Overall, EV and Driverless Cup (IIT Bombay Racing)</li>
+            <li>Formula Bharat 2026 — 3rd Overall, 1st Engineering Design (IIT Bombay Racing)</li>
+            <li>STEMS 2024 Top 30 · INChO qualifier, top 531 of 40,000+ · NSEP 2023 Maharashtra State Topper</li>
+            <li>Codewars 2025 — top 50 of 600+, team lead</li>
+          </ul>
+        </div>
       </section>
 
       <section className="resume-section">
-        <p className="eyebrow">Skills</p>
+        <h2>Skills</h2>
         {skillGroups.map((group) => (
-          <div className="resume-entry resume-skill" key={group.title}>
-            <h2>{group.title}</h2>
-            <p>{group.items.join(" · ")}</p>
+          <div className="resume-skill" key={group.title}>
+            <strong>{group.title}</strong>
+            <span>{group.items.join(" · ")}</span>
           </div>
         ))}
       </section>
 
       <section className="resume-section">
-        <p className="eyebrow">Coursework</p>
+        <h2>Coursework</h2>
         {coursework.map((group) => (
-          <div className="resume-entry resume-skill" key={group.area}>
-            <h2>{group.area}</h2>
-            <p>{group.items}</p>
+          <div className="resume-skill" key={group.area}>
+            <strong>{group.area}</strong>
+            <span>{group.items}</span>
           </div>
         ))}
       </section>
 
       <p className="resume-note">
         {hasResumePdf
-          ? "A PDF copy is available above. This page is also formatted for printing."
-          : "This page is formatted for printing — use “Print this page” to save a PDF."}
+          ? "A PDF copy is available above. This page also prints cleanly."
+          : "This page prints cleanly on A4 — use “Save as PDF”."}
       </p>
     </main>
   );

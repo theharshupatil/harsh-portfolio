@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { projects } from "@/lib/projects";
+import { noteNumber, projects } from "@/lib/projects";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -11,18 +11,16 @@ export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: ProjectPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((item) => item.slug === slug);
 
   if (!project) {
-    return { title: "Project not found" };
+    return { title: "Application note not found" };
   }
 
   return {
-    title: project.title,
+    title: `${noteNumber(project.slug)} · ${project.title}`,
     description: project.summary,
   };
 }
@@ -36,34 +34,46 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   }
 
   const project = projects[index];
+  const previous = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
+  const number = noteNumber(project.slug);
 
   return (
-    <main className="page-shell case-study">
-      <Link className="back-link" href="/projects">
-        <span aria-hidden="true">←</span> All projects
-      </Link>
-      <header className="case-heading">
-        <p className="eyebrow">{project.discipline}</p>
-        <h1 className="page-title">{project.title}</h1>
-        <p className="page-lead">{project.summary}</p>
+    <main className="doc">
+      <div className="doc-bar">
+        <Link className="doc-back" href="/projects">
+          ← All application notes
+        </Link>
+        <span>
+          {number} · {project.period}
+        </span>
+      </div>
+
+      <header className="doc-head">
+        <p className="doc-kicker">
+          Application note {number} · {project.discipline}
+        </p>
+        <h1>{project.title}</h1>
+        <p className="doc-abstract">{project.summary}</p>
       </header>
 
-      <ul aria-label="Highlights" className="case-highlights">
+      <ul aria-label="Highlights" className="doc-highlights">
         {project.highlights.map((highlight) => (
           <li key={highlight}>{highlight}</li>
         ))}
       </ul>
 
-      <div className="case-layout">
-        <div className="case-sections">
+      <div className="doc-layout">
+        <div className="doc-sections">
           {project.sections.map((section, i) => (
             <section key={section.title}>
-              <p className="eyebrow">{String(i + 1).padStart(2, "0")}</p>
-              <h2>{section.title}</h2>
+              <h2>
+                <span className="ds-num">{i + 1}</span>
+                {section.title}
+              </h2>
               {section.body && <p>{section.body}</p>}
               {section.bullets && (
-                <ul className="case-bullets">
+                <ul className="ds-bullets">
                   {section.bullets.map((bullet) => (
                     <li key={bullet}>{bullet}</li>
                   ))}
@@ -73,51 +83,54 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           ))}
         </div>
 
-        <aside className="case-aside">
-          <div>
-            <p className="eyebrow">When</p>
-            <p className="muted-copy">{project.period}</p>
-          </div>
-          <div>
-            <p className="eyebrow">Context</p>
-            <p className="muted-copy">{project.context}</p>
-          </div>
+        <aside className="doc-aside">
+          <dl>
+            <dt>Context</dt>
+            <dd>{project.context}</dd>
+          </dl>
+          <dl>
+            <dt>Period</dt>
+            <dd>{project.period}</dd>
+          </dl>
           {project.status && (
-            <div>
-              <p className="eyebrow">Status</p>
-              <p className="muted-copy">{project.status}</p>
-            </div>
+            <dl>
+              <dt>Status</dt>
+              <dd>{project.status}</dd>
+            </dl>
           )}
-          <div>
-            <p className="eyebrow">Tools &amp; concepts</p>
-            <ul className="case-tags">
-              {project.technologies.map((technology) => (
-                <li key={technology}>{technology}</li>
-              ))}
-            </ul>
-          </div>
+          <dl>
+            <dt>Tools &amp; concepts</dt>
+            <dd>
+              <ul className="chip-list">
+                {project.technologies.map((technology) => (
+                  <li key={technology}>{technology}</li>
+                ))}
+              </ul>
+            </dd>
+          </dl>
           {project.repository && (
-            <div>
-              <p className="eyebrow">Source</p>
-              <a
-                className="text-link"
-                href={project.repository}
-                rel="noreferrer"
-                target="_blank"
-              >
-                GitHub repository <span aria-hidden="true">↗</span>
-              </a>
-            </div>
+            <dl>
+              <dt>Source</dt>
+              <dd>
+                <a className="ds-link" href={project.repository} rel="noreferrer" target="_blank">
+                  GitHub repository ↗
+                </a>
+              </dd>
+            </dl>
           )}
         </aside>
       </div>
 
-      <nav aria-label="Project navigation" className="case-bottom-nav">
-        <Link className="text-link" href="/projects">
-          ← All projects
+      <nav aria-label="Application note navigation" className="doc-next">
+        <Link href={`/projects/${previous.slug}`}>
+          <span>← {noteNumber(previous.slug)}</span>
+          <br />
+          {previous.title}
         </Link>
-        <Link className="text-link" href={`/projects/${next.slug}`}>
-          Next: {next.title} <span aria-hidden="true">→</span>
+        <Link href={`/projects/${next.slug}`} style={{ textAlign: "right" }}>
+          <span>{noteNumber(next.slug)} →</span>
+          <br />
+          {next.title}
         </Link>
       </nav>
     </main>

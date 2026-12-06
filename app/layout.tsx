@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import SiteShell from "@/components/SiteShell";
 import "./globals.css";
@@ -20,6 +20,13 @@ export const metadata: Metadata = {
   },
   description:
     "Harshvardhan Patil — Electrical Engineering at IIT Bombay. FPGA, VLSI, computer architecture and embedded systems.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f5f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1015" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
