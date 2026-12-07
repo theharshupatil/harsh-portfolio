@@ -1,41 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
 import SiteShell from "@/components/SiteShell";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
   title: {
-    default: "Harshvardhan Patil — FPGA, VLSI & Embedded",
-    template: "%s — Harshvardhan Patil",
+    default: "Harshvardhan Patil · HP-2028 datasheet",
+    template: "%s · Harshvardhan Patil",
   },
   description:
-    "Harshvardhan Patil — Electrical Engineering at IIT Bombay. FPGA, VLSI, computer architecture and embedded systems.",
+    "Harshvardhan Patil, Electrical Engineering at IIT Bombay. FPGA, VLSI, computer architecture and embedded systems, written up as a datasheet.",
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f5f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1015" },
+    { media: "(prefers-color-scheme: light)", color: "#d9d8d3" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1c1f" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full">
+    <html lang="en">
+      <body>
         <SiteShell>{children}</SiteShell>
       </body>
     </html>

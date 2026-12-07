@@ -90,22 +90,22 @@ export const teamResults = [
 ];
 
 export const achievements = [
-  { year: "2026", title: "Formula Student Portugal — 1st Overall, EV and Driverless", detail: "With IIT Bombay Racing" },
-  { year: "2026", title: "Formula Bharat — 3rd Overall, 1st Engineering Design", detail: "With IIT Bombay Racing" },
-  { year: "2025", title: "Codewars — Top 50 of 600+", detail: "Team lead · WnCC, IIT Bombay" },
+  { year: "2026", title: "Formula Student Portugal: 1st Overall, EV and Driverless", detail: "With IIT Bombay Racing" },
+  { year: "2026", title: "Formula Bharat: 3rd Overall, 1st Engineering Design", detail: "With IIT Bombay Racing" },
+  { year: "2025", title: "Codewars: Top 50 of 600+", detail: "Team lead · WnCC, IIT Bombay" },
   {
     year: "2025",
-    title: "Chennai Mathematical Institute — fully funded program",
+    title: "Chennai Mathematical Institute: fully funded program",
     detail: "Selected to train alongside IMO and IOI medallists",
   },
-  { year: "2024", title: "STEMS — Top 30", detail: "Scholastic Test of Excellence in Mathematical Sciences" },
+  { year: "2024", title: "STEMS: Top 30", detail: "Scholastic Test of Excellence in Mathematical Sciences" },
   {
     year: "2024",
     title: "Indian National Chemistry Olympiad qualifier",
     detail: "Top 531 of 40,000+",
   },
-  { year: "2023", title: "NSEP — Maharashtra State Topper", detail: "National Standard Examination in Physics" },
-  { year: "2023", title: "NSEC — National Top 1%", detail: "National Standard Examination in Chemistry" },
+  { year: "2023", title: "NSEP: Maharashtra State Topper", detail: "National Standard Examination in Physics" },
+  { year: "2023", title: "NSEC: National Top 1%", detail: "National Standard Examination in Chemistry" },
 ];
 
 export const extracurriculars = [

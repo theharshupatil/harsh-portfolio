@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Sheet from "@/components/Sheet";
 import { noteNumber, projects } from "@/lib/projects";
 
 type ProjectPageProps = {
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   }
 
   return {
-    title: `${noteNumber(project.slug)} · ${project.title}`,
+    title: `${noteNumber(project.slug)} ${project.title}`,
     description: project.summary,
   };
 }
@@ -39,100 +40,91 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const number = noteNumber(project.slug);
 
   return (
-    <main className="doc">
-      <div className="doc-bar">
-        <Link className="doc-back" href="/projects">
-          ← All application notes
-        </Link>
-        <span>
-          {number} · {project.period}
-        </span>
-      </div>
+    <main className="doc-stack">
+      <Sheet docline={`${number} – ${project.period.toUpperCase()}`} page={1} part="Application Note">
+        <header className="an-head">
+          <p className="an-kind">Application Note · {number}</p>
+          <h1 className="an-title">{project.title}</h1>
+          <p className="an-author">Harshvardhan Patil</p>
+        </header>
 
-      <header className="doc-head">
-        <p className="doc-kicker">
-          Application note {number} · {project.discipline}
-        </p>
-        <h1>{project.title}</h1>
-        <p className="doc-abstract">{project.summary}</p>
-      </header>
-
-      <ul aria-label="Highlights" className="doc-highlights">
-        {project.highlights.map((highlight) => (
-          <li key={highlight}>{highlight}</li>
-        ))}
-      </ul>
-
-      <div className="doc-layout">
-        <div className="doc-sections">
-          {project.sections.map((section, i) => (
-            <section key={section.title}>
-              <h2>
-                <span className="ds-num">{i + 1}</span>
-                {section.title}
-              </h2>
-              {section.body && <p>{section.body}</p>}
-              {section.bullets && (
-                <ul className="ds-bullets">
-                  {section.bullets.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          ))}
+        <div className="an-abstract">
+          <strong>ABSTRACT</strong>
+          <p>{project.summary}</p>
         </div>
 
-        <aside className="doc-aside">
-          <dl>
-            <dt>Context</dt>
-            <dd>{project.context}</dd>
-          </dl>
-          <dl>
-            <dt>Period</dt>
-            <dd>{project.period}</dd>
-          </dl>
-          {project.status && (
-            <dl>
-              <dt>Status</dt>
-              <dd>{project.status}</dd>
-            </dl>
-          )}
-          <dl>
-            <dt>Tools &amp; concepts</dt>
-            <dd>
-              <ul className="chip-list">
-                {project.technologies.map((technology) => (
-                  <li key={technology}>{technology}</li>
+        <table className="tbl">
+          <tbody>
+            <tr>
+              <th scope="row">Context</th>
+              <td>{project.context}</td>
+            </tr>
+            <tr>
+              <th scope="row">Period</th>
+              <td>
+                {project.period}
+                {project.status ? `. ${project.status}.` : ""}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Domain</th>
+              <td>{project.category}</td>
+            </tr>
+            <tr>
+              <th scope="row">Tools</th>
+              <td>{project.technologies.join(", ")}</td>
+            </tr>
+            {project.repository && (
+              <tr>
+                <th scope="row">Source</th>
+                <td>
+                  <a href={project.repository} rel="noreferrer" target="_blank">
+                    {project.repository.replace("https://", "")}
+                  </a>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+
+        <h2 className="h2">1 Highlights</h2>
+        <ul className="features">
+          {project.highlights.map((highlight) => (
+            <li key={highlight}>{highlight}</li>
+          ))}
+        </ul>
+
+        {project.sections.map((section, i) => (
+          <section key={section.title}>
+            <h2 className="h2">
+              {i + 2} {section.title}
+            </h2>
+            {section.body && <p>{section.body}</p>}
+            {section.bullets && (
+              <ul className="features">
+                {section.bullets.map((bullet) => (
+                  <li key={bullet}>{bullet}</li>
                 ))}
               </ul>
-            </dd>
-          </dl>
-          {project.repository && (
-            <dl>
-              <dt>Source</dt>
-              <dd>
-                <a className="ds-link" href={project.repository} rel="noreferrer" target="_blank">
-                  GitHub repository ↗
-                </a>
-              </dd>
-            </dl>
-          )}
-        </aside>
-      </div>
+            )}
+          </section>
+        ))}
 
-      <nav aria-label="Application note navigation" className="doc-next">
-        <Link href={`/projects/${previous.slug}`}>
-          <span>← {noteNumber(previous.slug)}</span>
-          <br />
-          {previous.title}
-        </Link>
-        <Link href={`/projects/${next.slug}`} style={{ textAlign: "right" }}>
-          <span>{noteNumber(next.slug)} →</span>
-          <br />
-          {next.title}
-        </Link>
-      </nav>
+        <h2 className="h2">Trademarks</h2>
+        <p className="note">All trademarks are the property of their respective owners.</p>
+
+        <nav aria-label="Application note navigation" className="an-nav">
+          <Link href={`/projects/${previous.slug}`}>
+            <span>{noteNumber(previous.slug)}</span>
+            {previous.title}
+          </Link>
+          <Link href="/projects">All application notes</Link>
+          <Link href={`/projects/${next.slug}`} style={{ textAlign: "right" }}>
+            <span>{noteNumber(next.slug)}</span>
+            {next.title}
+          </Link>
+        </nav>
+      </Sheet>
     </main>
   );
 }

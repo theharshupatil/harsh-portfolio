@@ -8,7 +8,7 @@ const MONTHS = 54;
 const LABEL_W = 150;
 const X0 = 170;
 const X1 = 985;
-const ROW_H = 46;
+const ROW_H = 54;
 const TOP = 46;
 const HI = 12; // offset from row middle to high/low rail
 
@@ -18,15 +18,17 @@ const t = (year: number, month: number) =>
 type Segment = { from: number; to: number; label?: string; z?: boolean };
 type Pulse = { at: number; title: string; label?: string };
 
+type Dimension = { from: number; to: number; label: string };
+
 type Row =
   | { kind: "clock"; name: string }
-  | { kind: "bus"; name: string; segments: Segment[] }
+  | { kind: "bus"; name: string; segments: Segment[]; dimension?: Dimension }
   | { kind: "pulses"; name: string; pulses: Pulse[] };
 
 const NOW = t(2026, 12);
 
 const rows: Row[] = [
-  { kind: "clock", name: "CLK  (1 cycle = 1 quarter)" },
+  { kind: "clock", name: "CLK" },
   {
     kind: "bus",
     name: "EDU[ ]",
@@ -43,6 +45,7 @@ const rows: Row[] = [
       { from: t(2025, 3), to: t(2026, 12), label: "AMS DESIGN ENGINEER" },
       { from: t(2026, 12), to: X1, label: "SENIOR" },
     ],
+    dimension: { from: t(2025, 3), to: t(2026, 12), label: "t(JR→SR) = 21 mo" },
   },
   {
     kind: "bus",
@@ -56,17 +59,17 @@ const rows: Row[] = [
     kind: "pulses",
     name: "SHIP",
     pulses: [
-      { at: t(2024, 4), title: "Apr 2024 — Quadcopter UAV and wireless joystick" },
-      { at: t(2025, 7), title: "Jul 2025 — Codewars decision engine" },
-      { at: t(2025, 10), title: "Oct 2025 — AI for Quantum Key Distribution" },
-      { at: t(2025, 11), title: "Nov 2025 — 8-bit RISC processor; Digital Circuits Lab" },
-      { at: t(2026, 4), title: "Apr 2026 — Bare-metal I2C driver stack (8051)" },
-      { at: t(2026, 10), title: "Oct 2026 — Rotary inverted pendulum, LQR balance" },
+      { at: t(2024, 4), title: "Apr 2024: Quadcopter UAV and wireless joystick" },
+      { at: t(2025, 7), title: "Jul 2025: Codewars decision engine" },
+      { at: t(2025, 10), title: "Oct 2025: AI for Quantum Key Distribution" },
+      { at: t(2025, 11), title: "Nov 2025: 8-bit RISC processor; Digital Circuits Lab" },
+      { at: t(2026, 4), title: "Apr 2026: Bare-metal I2C driver stack (8051)" },
+      { at: t(2026, 10), title: "Oct 2026: Rotary inverted pendulum, LQR balance" },
       {
         at: t(2026, 11),
         label: "×5",
         title:
-          "Nov 2026 — ogFPGA (65 nm), standard-cell library + Brent-Kung adder, cache prefetching + replacement, 10 Gbps CDR, ECG front-end",
+          "Nov 2026: ogFPGA (65 nm), standard-cell library + Brent-Kung adder, cache prefetching + replacement, 10 Gbps CDR, ECG front-end",
       },
     ],
   },
@@ -74,13 +77,13 @@ const rows: Row[] = [
     kind: "pulses",
     name: "WIN",
     pulses: [
-      { at: t(2023, 6), label: "NSEP · NSEC", title: "2023 — NSEP Maharashtra State Topper; NSEC National Top 1%" },
-      { at: t(2024, 3), label: "STEMS · INChO", title: "2024 — STEMS Top 30; INChO qualifier, top 531 of 40,000+" },
-      { at: t(2025, 7), label: "CODEWARS", title: "2025 — Codewars, top 50 of 600+, team lead" },
+      { at: t(2023, 6), label: "NSEP · NSEC", title: "2023: NSEP Maharashtra State Topper; NSEC National Top 1%" },
+      { at: t(2024, 3), label: "STEMS · INChO", title: "2024: STEMS Top 30; INChO qualifier, top 531 of 40,000+" },
+      { at: t(2025, 7), label: "CODEWARS", title: "2025: Codewars, top 50 of 600+, team lead" },
       {
         at: t(2026, 7),
-        label: "FS PORTUGAL 1st",
-        title: "Jul 2026 — Formula Student Portugal: 1st Overall, EV and Driverless Cup (IIT Bombay Racing)",
+        label: "FS PORTUGAL",
+        title: "Jul 2026: Formula Student Portugal: 1st Overall, EV and Driverless Cup (IIT Bombay Racing)",
       },
     ],
   },
@@ -108,6 +111,12 @@ export default function TimingDiagram() {
           role="img"
           viewBox={`0 0 1000 ${HEIGHT}`}
         >
+          <defs>
+            <marker id="dim-arrow" markerHeight="6" markerWidth="6" orient="auto-start-reverse" refX="5" refY="3" viewBox="0 0 6 6">
+              <path d="M0 0 L6 3 L0 6 z" fill="currentColor" />
+            </marker>
+          </defs>
+
           {/* Time axis */}
           {years.map((year) => {
             const x = t(year, 1);
@@ -176,6 +185,31 @@ export default function TimingDiagram() {
                     ),
                   )}
 
+                {row.kind === "bus" && row.dimension && (
+                  <g className="timing-dim">
+                    <line x1={row.dimension.from} x2={row.dimension.from} y1={mid + 13} y2={mid + 24} />
+                    <line x1={row.dimension.to} x2={row.dimension.to} y1={mid + 13} y2={mid + 24} />
+                    <line
+                      markerEnd="url(#dim-arrow)"
+                      markerStart="url(#dim-arrow)"
+                      x1={row.dimension.from + 1}
+                      x2={row.dimension.to - 1}
+                      y1={mid + 19}
+                      y2={mid + 19}
+                    />
+                    <rect
+                      className="timing-dim-bg"
+                      height="12"
+                      width={row.dimension.label.length * 5.9 + 10}
+                      x={(row.dimension.from + row.dimension.to) / 2 - (row.dimension.label.length * 5.9 + 10) / 2}
+                      y={mid + 13}
+                    />
+                    <text textAnchor="middle" x={(row.dimension.from + row.dimension.to) / 2} y={mid + 22.5}>
+                      {row.dimension.label}
+                    </text>
+                  </g>
+                )}
+
                 {row.kind === "pulses" && (
                   <>
                     <line className="timing-wave" x1={X0} x2={X1} y1={mid + HI} y2={mid + HI} />
@@ -204,7 +238,7 @@ export default function TimingDiagram() {
         </svg>
       </div>
       <figcaption className="figure-caption">
-        Figure 2. Timing diagram, Jan 2023 – Jun 2027. Z = not yet connected. Hover a pulse for details.
+        Figure 6-1. Career Timing, Jan 2023 to Jun 2027. One CLK cycle = one quarter; Z = not yet connected. Hover a pulse for details.
       </figcaption>
     </figure>
   );

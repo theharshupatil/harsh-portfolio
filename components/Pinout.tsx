@@ -59,11 +59,11 @@ export default function Pinout() {
         <rect className="pinout-body" height="150" rx="6" width={BODY_W} x={BODY_X} y="20" />
         <path className="pinout-notch" d={`M${BODY_X + BODY_W / 2 - 12} 20 a12 12 0 0 0 24 0`} />
         <circle className="pinout-dot" cx={BODY_X + 30} cy="36" r="3" />
-        <text className="pinout-part" textAnchor="middle" x={BODY_X + BODY_W / 2} y="100">
+        <text className="pinout-part" textAnchor="middle" x={BODY_X + BODY_W / 2} y="100.5">
           HP-2028
         </text>
-        <text className="pinout-pkg" textAnchor="middle" x={BODY_X + BODY_W / 2} y="116">
-          PDIP-8 · TOP VIEW
+        <text className="pinout-pkg" textAnchor="middle" x={BODY_X + BODY_W / 2} y="131">
+          PDIP-8
         </text>
         {left.map((pin, i) => renderPin(pin, i, "left"))}
         {right.map((pin, i) => renderPin(pin, i, "right"))}

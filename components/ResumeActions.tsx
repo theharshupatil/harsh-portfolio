@@ -2,8 +2,8 @@
 
 export default function ResumeActions() {
   return (
-    <button className="btn print-action" onClick={() => window.print()} type="button">
-      Save as PDF
+    <button className="print-link" onClick={() => window.print()} type="button">
+      Print this page
     </button>
   );
 }

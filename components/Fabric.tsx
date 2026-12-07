@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 /*
  * A 4×4 island-style FPGA fabric, drawn after ogFPGA: logic tiles (LUT4 + FF),
@@ -144,10 +144,35 @@ const chainIndex = new Map(chainOrder.map(([r, c], i) => [`${r}-${c}`, i]));
 
 type Net = { id: number; d: string; len: number; target: number };
 
+const NARROW = "(max-width: 700px)";
+const subscribeNarrow = (cb: () => void) => {
+  const mq = window.matchMedia(NARROW);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+
+// Die-photo style callouts: [label, label anchor x, label y, target x, target y]
+const notesLeft: Array<[string, number, number, number]> = [
+  ["CONFIG CHAIN IN", 95, 16, 95],
+  ["ROUTING CHANNEL", 205, 28, 205],
+  ["I/O PAD ×32", 410, 10, 410],
+];
+const notesRight: Array<[string, number, number, number]> = [
+  ["SWITCH BOX", 150, 495, 150],
+  ["LOGIC TILE", 315, 460, 315],
+  ["LUT4 → FF", 476, 438, 447],
+];
+
 const TRACKS = [-12, -6, 0, 6, 12];
 
 export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
   const [active, setActive] = useState<number | null>(null);
+  const narrow = useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
+  const annotate = !narrow;
   const [nets, setNets] = useState<Net[]>([]);
   const [hits, setHits] = useState<Record<number, number>>({});
   const figureRef = useRef<HTMLElement>(null);
@@ -220,15 +245,15 @@ export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
         aria-label="Interactive diagram of a 4 by 4 FPGA fabric. Each logic tile links to a project."
         className="fabric-svg"
         role="group"
-        viewBox={`0 0 ${SIZE} ${SIZE}`}
+        viewBox={annotate ? `-150 0 ${SIZE + 300} ${SIZE}` : `0 0 ${SIZE} ${SIZE}`}
       >
         <defs>
           <pattern height="10" id="fabric-grid" patternUnits="userSpaceOnUse" width="10">
             <path className="fabric-grid-line" d="M10 0H0V10" fill="none" />
           </pattern>
         </defs>
-        <rect className="fabric-die" height={SIZE - 40} rx="4" width={SIZE - 40} x="20" y="20" />
-        <rect fill="url(#fabric-grid)" height={SIZE - 40} width={SIZE - 40} x="20" y="20" />
+        <rect className="fabric-die" height={SIZE} width={SIZE} x="0" y="0" />
+        <rect fill="url(#fabric-grid)" height={SIZE} width={SIZE} x="0" y="0" />
 
         {/* Routing channels: five tracks per channel */}
         <g className="fabric-tracks">
@@ -320,7 +345,7 @@ export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
             </g>
           );
 
-          const href = tile?.href ?? "#pinout";
+          const href = tile?.href ?? "#ordering";
           return (
             <Link
               aria-label={tile ? `${tile.title}: ${tile.summary}` : "Empty tile: reserved for your team"}
@@ -339,33 +364,65 @@ export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
         <text className="fabric-label" x="26" y={SIZE - 24}>
           HP-2028 · 4×4 CLB · 32 I/O
         </text>
+
+        {annotate && (
+          <g aria-hidden="true" className="fabric-notes">
+            {notesLeft.map(([label, y, tx, ty]) => (
+              <g key={label}>
+                <text textAnchor="end" x={-14} y={y + 3.5}>
+                  {label}
+                </text>
+                <line x1={-10} x2={0} y1={y} y2={y} />
+                <polyline className="on-die" points={`0,${y} ${Math.max(4, tx - 24)},${y} ${tx},${ty}`} />
+                <circle cx={tx} cy={ty} r="2.6" />
+              </g>
+            ))}
+            {notesRight.map(([label, y, tx, ty]) => (
+              <g key={label}>
+                <text x={SIZE + 14} y={y + 3.5}>
+                  {label}
+                </text>
+                <line x1={SIZE + 10} x2={SIZE} y1={y} y2={y} />
+                <polyline className="on-die" points={`${SIZE},${y} ${Math.min(SIZE - 4, tx + 24)},${y} ${tx},${ty}`} />
+                <circle cx={tx} cy={ty} r="2.6" />
+              </g>
+            ))}
+          </g>
+        )}
       </svg>
 
       <figcaption className="fabric-caption">
+        <p className="fabric-title">Simplified Block Diagram</p>
         <div className="fabric-readout" aria-live="polite">
           {activeTile ? (
             <>
-              <span className="readout-note">{activeTile.note}</span>
-              <strong>{activeTile.title}</strong>
-              <span>{activeTile.summary}</span>
+              <span className="readout-site">
+                X{(active ?? 0) % N}Y{Math.floor((active ?? 0) / N)} · {activeTile.note}
+              </span>
+              <span>
+                <strong>{activeTile.title}.</strong> {activeTile.summary}
+              </span>
             </>
           ) : active !== null ? (
             <>
-              <span className="readout-note">X{active % N}Y{Math.floor(active / N)}</span>
-              <strong>Unprogrammed tile</strong>
-              <span>Reserved for whatever your team is building. Request samples below.</span>
+              <span className="readout-site">
+                X{active % N}Y{Math.floor(active / N)} · unprogrammed
+              </span>
+              <span>
+                <strong>Reserved.</strong> This tile is waiting for whatever your team is building. See
+                Ordering Information.
+              </span>
             </>
           ) : (
             <>
-              <span className="readout-note">Figure 1</span>
-              <strong>Simplified block diagram</strong>
-              <span>Every logic tile is a project. Hover to route a net to it; click to open it.</span>
+              <span className="readout-site">16 sites · 15 programmed</span>
+              <span>Each logic tile is a project. Point at one to route a net to it; click to open its application note.</span>
             </>
           )}
-        </div>
-        <div className="fabric-status">
-          <span aria-hidden="true" className="status-led" />
-          <span className="status-text">CONFIG DONE</span>
+          <span className="fabric-status">
+            <span aria-hidden="true" className="status-led" />
+            DONE
+          </span>
         </div>
       </figcaption>
     </figure>

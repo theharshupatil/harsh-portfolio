@@ -51,7 +51,7 @@ export const projects: Project[] = [
     status: "In progress",
     featured: true,
     summary:
-      "Reads the live diagnostic memory of an SFP+ optical transceiver straight from FPGA fabric — no soft CPU, no vendor IP.",
+      "Reads the live diagnostic memory of an SFP+ optical transceiver straight from FPGA fabric, with no soft CPU and no vendor IP.",
     highlights: [
       "Received optical power from SFF-8472 DDM registers replaces a photodiode, analog front-end and ADC",
       "Five single-purpose Verilog-2001 modules on a Kintex-7 KC705",
@@ -66,11 +66,11 @@ export const projects: Project[] = [
       {
         title: "Architecture",
         bullets: [
-          "top.v — 200 MHz LVDS clock buffer, power-on reset, mux reset pin and a free-running microsecond timestamp counter",
-          "i2c_master.v — open-drain byte engine (START / WRITE / READ_ACK / READ_NACK / STOP), four quarter-phases per bit, 100 kHz SCL",
-          "sfp_ddm_reader.v — SFF-8472 sequencer: mux select → module ID → DDM type → threshold → poll loop, with NACK recovery",
-          "report_fmt.v — latches each sample and renders ASCII lines (RX, LOS, OK and an optional timestamp)",
-          "uart_tx.v — 8N1 serializer at 115200 baud",
+          "top.v: 200 MHz LVDS clock buffer, power-on reset, mux reset pin and a free-running microsecond timestamp counter",
+          "i2c_master.v: open-drain byte engine (START / WRITE / READ_ACK / READ_NACK / STOP), four quarter-phases per bit, 100 kHz SCL",
+          "sfp_ddm_reader.v: SFF-8472 sequencer: mux select → module ID → DDM type → threshold → poll loop, with NACK recovery",
+          "report_fmt.v: latches each sample and renders ASCII lines (RX, LOS, OK and an optional timestamp)",
+          "uart_tx.v: 8N1 serializer at 115200 baud",
         ],
       },
       {
@@ -140,7 +140,7 @@ export const projects: Project[] = [
         bullets: [
           "FPGA ↔ laptop communication over Ethernet",
           "Read the power sensor on the FPGA and stream it to the laptop",
-          "Generate motor commands — last, because the motors are costly",
+          "Generate motor commands last, because the motors are costly",
         ],
       },
       {
@@ -154,7 +154,7 @@ export const projects: Project[] = [
   {
     slug: "ogfpga",
     code: "FPGA",
-    title: "ogFPGA — an FPGA fabric as an ASIC",
+    title: "ogFPGA: an FPGA Fabric as an ASIC",
     category: "VLSI",
     discipline: "VLSI / PHYSICAL DESIGN / FPGA ARCHITECTURE",
     period: "Jul – Nov 2026",
@@ -422,7 +422,7 @@ export const projects: Project[] = [
       {
         title: "Also this semester: Digital Circuits Lab",
         body:
-          "A full VHDL workflow in Quartus Prime under Prof. Saurabh Lodha — a multi-bit ALU, a universal rotator and a Hamming-weight detector, deployed on a Xen-10 FPGA and checked through UrJTAG scan chains.",
+          "A full VHDL workflow in Quartus Prime under Prof. Saurabh Lodha: a multi-bit ALU, a universal rotator and a Hamming-weight detector, deployed on a Xen-10 FPGA and checked through UrJTAG scan chains.",
       },
     ],
     technologies: ["Verilog", "VHDL", "Quartus Prime", "i281 ISA"],
@@ -436,7 +436,7 @@ export const projects: Project[] = [
     period: "Jan – Apr 2026",
     context: "Course project · Prof. Sachin Patkar",
     summary:
-      "A register-level I2C driver for the 8051, written from the datasheet, with device layers for an RTC, a pressure sensor and an EEPROM — all in 2 KB.",
+      "A register-level I2C driver for the 8051, written from the datasheet, with device layers for an RTC, a pressure sensor and an EEPROM, all in 2 KB.",
     highlights: [
       "START/STOP, repeated START, ACK/NACK, burst transfers",
       "Layered drivers for DS1307, BMP280 and AT24Cxx",
