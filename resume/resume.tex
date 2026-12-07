@@ -1,0 +1,272 @@
+%==============================================================================
+%  Harshvardhan Patil — master résumé
+%
+%  ONE source, TWO outputs:
+%    1-page résumé (default):   pdflatex resume.tex
+%    2-page full CV:            pdflatex -jobname=resume-full "\def\FULLCV{}\input{resume.tex}"
+%  On Overleaf: uncomment \def\FULLCV{} below to get the 2-page version.
+%
+%  Anything wrapped in \full{...} appears only in the 2-page CV.
+%  Anything wrapped in \short{...} appears only in the 1-page résumé.
+%
+%  Phone number: hidden by default because this PDF is public on the website.
+%  Uncomment \def\SHOWPHONE{} for versions you email directly.
+%==============================================================================
+
+% \def\FULLCV{}
+% \def\SHOWPHONE{}
+
+\documentclass[10pt,a4paper]{article}
+
+%------------------------------------------------------------------ packages ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}               % Bitstream Charter
+\usepackage{amssymb}
+\usepackage[scaled=0.9]{helvet}
+\usepackage{microtype}
+\usepackage[a4paper,top=0.42in,bottom=0.4in,left=0.5in,right=0.5in]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+% Make the PDF text copy-pasteable and ATS-friendly (pdfLaTeX)
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\hypersetup{
+  pdftitle={Harshvardhan Patil - Resume},
+  pdfauthor={Harshvardhan Patil},
+  pdfsubject={FPGA, digital design, VLSI, computer architecture, embedded systems},
+  pdfkeywords={FPGA, Verilog, RTL, ASIC, VLSI, physical design, computer architecture, embedded systems, IIT Bombay}
+}
+
+%-------------------------------------------------------------------- colours ---
+\definecolor{accent}{HTML}{B03A17}   % same orange family as the website
+\colorlet{ACCENT}{accent}           % titlesec + \MakeUppercase uppercases colour names
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{muted}{HTML}{5A5A5A}
+\color{ink}
+
+%--------------------------------------------------------------- 1p / 2p mode ---
+\newif\iffullcv
+\ifdefined\FULLCV \fullcvtrue \else \fullcvfalse \fi
+\newcommand{\full}[1]{\iffullcv#1\fi}
+\newcommand{\short}[1]{\iffullcv\else#1\fi}
+
+%------------------------------------------------------------------- layout ---
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{0pt}
+\linespread{1.0}
+\raggedbottom
+
+\titleformat{\section}
+  {\color{accent}\sffamily\bfseries\footnotesize\MakeUppercase}
+  {}{0pt}{}[\vspace{1.5pt}{\color{accent!55}\hrule height 0.6pt}]
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+
+\setlist[itemize]{leftmargin=1.05em,label={\color{accent}\scriptsize$\blacktriangleright$},
+  itemsep=0pt,parsep=0pt,topsep=1pt,partopsep=0pt,after=\vspace{2.5pt}}
+
+%------------------------------------------------------------------ macros ---
+% \entry{Title}{Right-aligned date}{Subtitle (italic)}{Right-aligned place}
+\newcommand{\entry}[4]{%
+  \needspace{3\baselineskip}%
+  \textbf{#1}\hfill{\sffamily\footnotesize #2}\par
+  \if\relax\detokenize{#3}\relax\else
+    {\small\itshape\color{muted}#3}\hfill{\small\itshape\color{muted}#4}\par
+  \fi
+  \vspace{0.5pt}}
+
+% \project{Title}{Context}{Date}
+\newcommand{\project}[3]{%
+  \needspace{3\baselineskip}%
+  \textbf{#1}\if\relax\detokenize{#2}\relax\else{\small\color{muted}\ \textbar\ \itshape #2}\fi
+  \hfill{\sffamily\footnotesize #3}\par\vspace{0.5pt}}
+
+\newcommand{\skill}[2]{\textbf{#1:} #2\par\vspace{1pt}}
+\newcommand{\sep}{\hspace{0.45em}{\color{accent}\textbar}\hspace{0.45em}}
+
+%================================================================= DOCUMENT ===
+\begin{document}
+
+%------------------------------------------------------------------- header ---
+\begin{center}
+  {\fontsize{22}{24}\selectfont\bfseries Harshvardhan Patil}\\[3pt]
+  \full{{\small B.Tech.\ Electrical Engineering, Minor in Computer Science \sep Indian Institute of Technology Bombay}\\[2pt]}%
+  \short{{\small FPGA \& Digital Design \sep VLSI \sep Computer Architecture \sep Embedded Systems}\\[2pt]}%
+  {\small
+    \href{mailto:theharshvardhanpatil@gmail.com}{theharshvardhanpatil@gmail.com}
+    \ifdefined\SHOWPHONE\sep +91 77450 82866\fi
+    \sep \href{https://www.linkedin.com/in/theharshvardhanpatil}{linkedin.com/in/theharshvardhanpatil}
+    \sep \href{https://github.com/theharshupatil}{github.com/theharshupatil}}
+\end{center}
+\vspace{-4pt}
+
+%-------------------------------------------------------------- education ---
+\section{Education}
+\entry{Indian Institute of Technology Bombay}{Jul 2024 -- May 2028}
+      {B.Tech.\ in Electrical Engineering, Minor in Computer Science \quad CPI: \textbf{8.26 / 10}}{}
+\short{{\small\textbf{Coursework:} VLSI Design, High-Speed Interconnects, Advanced Computer Architecture,
+  Microprocessors, Digital Systems, Analog Circuits, Machine Learning\par}}
+\full{%
+\entry{Maharashtra HSC Board, VHJC College \quad\normalfont\small Class XII: 85.50\%}{2024}{}{}
+\entry{CBSE, Gyan Mata Vidya Vihar \quad\normalfont\small Class X: 93.60\%}{2022}{}{}
+}
+
+%------------------------------------------------------------- experience ---
+\section{Research \& Engineering Experience}
+
+\entry{Undergraduate Research Assistant}{Oct 2026 -- Present}
+      {High-Speed ICs \& Communication Systems Lab, Prof.\ Shalabh Gupta, IIT Bombay}{}
+\begin{itemize}
+  \item Porting a closed-loop \textbf{angular-alignment controller} for a high-speed \textbf{free-space optical link} from a
+        microcontroller to a \textbf{Xilinx Kintex-7 (KC705) FPGA}; gradient search over the 2D Gaussian beam drives picomotors.
+  \item Built \textbf{sfp\_snoop}: CPU-less, vendor-IP-free \textbf{Verilog} that reads SFP+ received optical power
+        (SFF-8472 DDM, 0.1\,\textmu W/LSB) over an open-drain \textbf{I2C} master and streams it over UART,
+        replacing a photodiode, analog front-end and ADC.
+  \item Verified with a board-level bus model (PCA9548 mux, SFP, decoy EEPROM on a wrong channel) and
+        self-checking testbenches \textbf{mutation-tested against 7 injected bugs}\full{; designed a hardware-timestamped
+        method to measure the module's DDM refresh rate, which bounds the control-loop bandwidth}.
+\end{itemize}
+
+\entry{Accumulator Management System Engineer \textnormal{\small(Junior $\rightarrow$ Design Engineer $\rightarrow$ Senior)}}{Mar 2025 -- Present}
+      {IIT Bombay Racing, Formula Student Electric Vehicle Team}{}
+\begin{itemize}
+  \item Designed and revised the \textbf{AMS controller PCB} (KiCad) for a 96s5p accumulator: LTC6813 cell monitors on
+        \textbf{isoSPI}, \textbf{CAN} to the vehicle, IVT pack-current sensing, telemetry and fault reporting.
+  \item Migrating firmware from Teensy 4.1 to \textbf{STM32} with register-level isoSPI drivers, \textbf{FreeRTOS}
+        scheduling and dual-channel watchdog fault detection.
+  \item Characterized cells with \textbf{HPPC}, fitted a 2RC equivalent-circuit model and used it for
+        \textbf{Kalman-filter state-of-charge} estimation.
+  \full{\item Debugged L9963E BMS-IC bring-up over SPI on a custom board; a loopback test isolated the fault to the PCB, not the IC.}
+  \full{\item Built a Python telemetry dashboard and a discharge-analysis pipeline for multi-slave BMS logs
+        (parser, Streamlit/Plotly explorer, thermal analysis); prototyping a LoRa link for off-board fault alerts.}
+  \item Defended the AMS and tractive-system design to judges\full{ and at technical scrutineering}; team placed
+        \textbf{1st Overall at Formula Student Portugal 2026}. Now \textbf{leading 5 juniors}.
+\end{itemize}
+
+%--------------------------------------------------------------- projects ---
+\section{Key Projects}
+
+\project{ogFPGA: Island-Style FPGA Fabric, RTL to 65\,nm Layout}{EE671, Prof.\ Laxmeesha Somappa}{Jul -- Nov 2026}
+\begin{itemize}
+  \item Team of 4 designed a 4$\times$4 FPGA: 4-LUT + bypassable-DFF tiles, switch/connection boxes on 8 unidirectional
+        tracks, 32 I/O pads and a serially loaded (JTAG-style) configuration chain.
+  \item Owned top-level integration and the \textbf{Cadence Genus $\rightarrow$ Innovus} flow to a fully routed
+        \textbf{TSMC 65\,nm} layout meeting \textbf{100\,MHz}; verified bitstream-programmed logic on the post-route netlist.
+  \full{\item Resolved STA on the fabric's combinational loops with case analysis and false paths; found that routing switches,
+        not logic, dominate area and set the clock.}
+  \short{\item Timed the fabric's combinational loops with case analysis and false paths.}
+\end{itemize}
+
+\project{Standard-Cell Library and 16-bit Brent-Kung Adder, RTL to GDS}{EE671}{Jul -- Nov 2026}
+\begin{itemize}
+  \item Sized Sky130A INV/BUF/NAND/DFF cells in NGSpice; drew layouts in Magic with \textbf{DRC/LVS}-clean
+        sign-off and \textbf{PEX}; characterized delay, power and input capacitance pre- vs.\ post-layout.
+  \item Took a registered 16-bit Brent-Kung adder through Genus and Innovus to a routed layout signed off for DRC,
+        antenna and connectivity\full{, with post-route timing, area and power}.
+\end{itemize}
+
+\project{Cache Prefetching and Replacement}{CS683 Advanced Computer Architecture}{Jul -- Nov 2026}
+\begin{itemize}
+  \item Implemented a \textbf{Signature Path Prefetcher} in the L1D (stride detection, accuracy throttling, page-boundary
+        checks) and \textbf{instruction-aware RRIP} with set-dueling in the L2 in \textbf{ChampSim}; combined them for
+        prefetch-aware replacement and measured IPC and miss rates across traces.
+  \full{\item Sped up 2D convolution (loop reordering, unrolling, tiling, SIMD) and tuned SGEMM software-prefetch distance with \textbf{perf}.}
+\end{itemize}
+
+\project{10\,Gbps Clock and Data Recovery}{EE800 High-Speed Interconnects}{Jul -- Nov 2026}
+\begin{itemize}
+  \item Built a 10\,Gbps PRBS receiver test bench with a half-rate phase detector on a 5\,GHz clock and a \textbf{DLL}
+        (tunable delay line, charge pump, RC loop filter) in \textbf{Cadence Virtuoso}; \full{compared simulated and theoretical
+        jitter tracking under 1\,MHz and 10\,MHz sinusoidal jitter via control-voltage response and eye diagrams}\short{swept the loop
+        filter under 1 and 10\,MHz jitter}.
+\end{itemize}
+
+\full{%
+\project{Systolic-Array Tensor Processing Unit}{Self project}{Jul 2026 -- Present}
+\begin{itemize}
+  \item Parameterizable N$\times$N array of MAC processing elements with systolic dataflow and control FSMs for matrix
+        multiply; synthesizable Verilog verified in Icarus/GTKWave, targeting FPGA timing closure in Quartus Prime.
+\end{itemize}
+
+\project{8-bit RISC Processor}{Prof.\ Sachin Patkar}{Aug -- Nov 2025}
+\begin{itemize}
+  \item Single-cycle Verilog processor on the i281 ISA (ALU, register file, PC, decoder, 128\,B IMEM / 16\,B DMEM);
+        runs bubble sort, verified in timing simulation. Also built VHDL ALU, rotator and Hamming-weight designs
+        on a Xen-10 FPGA with UrJTAG scan-chain checks (Digital Circuits Lab, Prof.\ Saurabh Lodha).
+\end{itemize}
+
+\project{Bare-Metal I2C Driver Stack for the 8051}{Prof.\ Sachin Patkar}{Jan -- Apr 2026}
+\begin{itemize}
+  \item Register-level I2C driver from the datasheet (repeated START, ACK/NACK, burst) with layered drivers for a DS1307
+        RTC, BMP280 and AT24Cxx EEPROM in under 2\,KB; debugged timing and a STOP-condition race on hardware.
+\end{itemize}
+
+\project{AI for Quantum Key Distribution}{AIDAO International AI Competition}{Sep -- Oct 2025}
+\begin{itemize}
+  \item PyTorch model predicting per-block LDPC decoder settings from real-time QBER and hardware telemetry, maximizing
+        secret-key length while cutting decoder iterations under soft real-time limits; validated on real-world data.
+\end{itemize}
+
+\project{ECG Analog Front-End}{Prof.\ Sandeep Mondal}{Aug -- Nov 2026}
+\begin{itemize}
+  \item Instrumentation-amplifier front-end with multi-stage gain, high CMRR and high-pass, low-pass and 50\,Hz notch
+        filtering in LTspice; characterized gain, bandwidth, CMRR, SNR and baseline stability.
+\end{itemize}
+
+\project{Rotary Inverted Pendulum}{Self project}{Oct 2026}
+\begin{itemize}
+  \item Arm and pendulum sensed by two AMT22 absolute encoders over SPI; LQR balance controller working, swing-up in redesign.
+\end{itemize}
+
+\project{Quadcopter UAV and Wireless Joystick}{Prof.\ Joseph John, team of 6}{Mar -- Apr 2024}
+\begin{itemize}
+  \item Built from scratch: Arduino motor control with a custom PID loop, low-latency ESP link, and Fusion 360
+        generative-design parts.
+\end{itemize}
+}
+
+%----------------------------------------------------------- achievements ---
+\section{Achievements}
+\begin{itemize}
+  \item \textbf{Formula Student Portugal 2026:} 1st Overall in EV and Driverless Cup with IIT Bombay Racing, the first Indian
+        team to win an international FS Driverless event; \textbf{Formula Bharat 2026:} 3rd Overall, 1st Engineering Design.
+  \item \textbf{Olympiads:} NSEP 2023 Maharashtra State Topper; NSEC 2023 National Top 1\%; INChO 2024 qualifier
+        (top 531 of 40,000+); STEMS 2024 Top 30\full{; fully funded program at Chennai Mathematical Institute (2025)
+        alongside IMO/IOI medallists}.
+  \item \textbf{Codewars 2025} (WnCC, IIT Bombay): led a team of 4 to a top-50 finish among 600+\full{ with a Python game-AI decision engine}.
+\end{itemize}
+
+%----------------------------------------------------------------- skills ---
+\section{Technical Skills}
+\skill{Languages}{Verilog, SystemVerilog, VHDL, C, C++, Embedded C, Python, MATLAB, Assembly, Tcl, Bash}
+\skill{Digital / ASIC}{Cadence Genus, Innovus, Xcelium; Vivado, Quartus Prime; Icarus Verilog, Verilator, GTKWave; STA}
+\skill{Analog / custom IC}{Cadence Virtuoso, NGSpice, LTspice, Magic, Netgen; DRC/LVS/PEX; Sky130A and TSMC 65\,nm PDKs}
+\skill{Embedded / boards}{KiCad, Eagle; STM32, Teensy, 8051, ESP; FreeRTOS; CAN, isoSPI, SPI, I2C, UART, JTAG, LoRa}
+\skill{Architecture / tools}{ChampSim, gem5, perf, GDB, Git, Linux, Docker\full{; PyTorch, scikit-learn, NumPy, Pandas, Streamlit}}
+
+%------------------------------------------------------ coursework / roles ---
+\full{%
+\section{Coursework \& Positions}
+\skill{Electrical}{VLSI Design (EE671), High-Speed Interconnects (EE800), Analog Circuits, Electronic Devices \& Circuits,
+  Digital Systems, Microprocessors, Signal Processing, Control Systems}
+\skill{Computer science}{Advanced Computer Architecture (CS683), Machine Learning \& Data Science (EE353), Programming in C \& Assembly}
+\skill{Mathematics}{Calculus, Linear Algebra, Differential Equations, Probability \& Random Processes}
+\vspace{3pt}
+\begin{itemize}
+  \item \textbf{Mentor, WiDS 6.0} (Analytics Club, Dec 2026 -- Jan 2027): guiding \emph{Compression Is Intelligence}, a
+        language-model-driven arithmetic-coding compressor benchmarked against gzip in bits per character.
+  \item \textbf{Summer of Science} (MnP Club, May -- Jul 2026): modern processor architecture: out-of-order execution,
+        Tomasulo, branch prediction, memory hierarchy, SIMD/VLIW, systolic arrays.
+  \item Runner-up, Bazinga! physics quiz; Capture The Flag competitions; NSS biodiversity and recycling campaigns;
+        2nd place, Freshiezza group dance (2024).
+\end{itemize}
+}
+
+\end{document}

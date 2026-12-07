@@ -121,9 +121,9 @@ export default function Home() {
               <a className="btn btn-primary" href="#pinout">
                 Request samples
               </a>
-              <Link className="btn" href="/resume">
-                Résumé
-              </Link>
+              <a className="btn" href="/Harshvardhan-Patil-Resume.pdf" rel="noreferrer" target="_blank">
+                Résumé PDF
+              </a>
               <a className="btn" href={profile.github} rel="noreferrer" target="_blank">
                 GitHub ↗
               </a>
@@ -433,10 +433,13 @@ export default function Home() {
                       <td className="mono">RÉSUMÉ</td>
                       <td className="mono">O</td>
                       <td>
-                        <Link className="ds-link" href="/resume">
-                          One-page résumé
-                        </Link>
-                        , printable to PDF
+                        <a className="ds-link" href="/Harshvardhan-Patil-Resume.pdf" rel="noreferrer" target="_blank">
+                          Résumé, 1 page (PDF)
+                        </a>{" "}
+                        ·{" "}
+                        <a className="ds-link" href="/Harshvardhan-Patil-CV.pdf" rel="noreferrer" target="_blank">
+                          full CV, 2 pages
+                        </a>
                       </td>
                     </tr>
                     <tr>

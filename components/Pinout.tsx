@@ -12,7 +12,7 @@ const left: Pin[] = [
 ];
 const right: Pin[] = [
   { n: 8, name: "VCC" },
-  { n: 7, name: "RÉSUMÉ", href: "/resume" },
+  { n: 7, name: "RÉSUMÉ", href: "/Harshvardhan-Patil-Resume.pdf", external: true },
   { n: 6, name: "APP NOTES", href: "/projects" },
   { n: 5, name: "NC" },
 ];

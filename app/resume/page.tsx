@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 };
 
 const resumePdfPath = "/Harshvardhan-Patil-Resume.pdf";
-const hasResumePdf = existsSync(join(process.cwd(), "public", resumePdfPath.slice(1)));
+const cvPdfPath = "/Harshvardhan-Patil-CV.pdf";
+const hasFile = (path: string) => existsSync(join(process.cwd(), "public", path.slice(1)));
+const hasResumePdf = hasFile(resumePdfPath);
+const hasCvPdf = hasFile(cvPdfPath);
 
 const resumeProjects = [
   "sfp-snoop",
@@ -41,12 +44,17 @@ export default function ResumePage() {
           </p>
         </div>
         <div className="resume-actions">
-          <ResumeActions />
           {hasResumePdf && (
-            <a className="btn" download href={resumePdfPath}>
-              Download PDF
+            <a className="btn btn-primary" download href={resumePdfPath}>
+              Download résumé · 1 page
             </a>
           )}
+          {hasCvPdf && (
+            <a className="btn" download href={cvPdfPath}>
+              Full CV · 2 pages
+            </a>
+          )}
+          {!hasResumePdf && <ResumeActions />}
         </div>
       </header>
 
@@ -122,7 +130,7 @@ export default function ResumePage() {
 
       <p className="resume-note">
         {hasResumePdf
-          ? "A PDF copy is available above. This page also prints cleanly."
+          ? "Both PDFs are typeset in LaTeX from a single source. This page also prints cleanly."
           : "This page prints cleanly on A4 — use “Save as PDF”."}
       </p>
     </main>
