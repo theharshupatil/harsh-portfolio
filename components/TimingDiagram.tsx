@@ -42,10 +42,8 @@ const rows: Row[] = [
     name: "IITB_RACING",
     segments: [
       { from: t(2023, 1), to: t(2025, 3), z: true },
-      { from: t(2025, 3), to: t(2026, 12), label: "AMS DESIGN ENGINEER" },
-      { from: t(2026, 12), to: X1, label: "SENIOR" },
+      { from: t(2025, 3), to: X1, label: "AMS · TRAINEE → JUNIOR DESIGN ENGINEER → DESIGN ENGINEER" },
     ],
-    dimension: { from: t(2025, 3), to: t(2026, 12), label: "t(JR→SR) = 21 mo" },
   },
   {
     kind: "bus",

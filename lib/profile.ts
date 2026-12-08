@@ -32,11 +32,11 @@ export const experience: Experience[] = [
     projectSlug: "fso-alignment-controller",
   },
   {
-    role: "AMS Design Engineer → Senior",
+    role: "Design Engineer, Accumulator Management System",
     organization: "IIT Bombay Racing · Formula Student EV team",
     period: "Mar 2025 – present",
     summary:
-      "Started as a junior design engineer on the accumulator management system; since Dec 2026, a senior leading five juniors.",
+      "Joined as a trainee, became a junior design engineer, and am now a design engineer leading the AMS junior design engineers.",
     points: [
       "Designed and revised the AMS controller PCB in KiCad",
       "Moving AMS firmware from Teensy to STM32 with FreeRTOS and register-level isoSPI drivers",

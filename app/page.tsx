@@ -93,7 +93,7 @@ export default function Home() {
             free-space optical link, in Prof. Shalabh Gupta&apos;s lab.
           </p>
           <p data-reveal>
-            Leading five juniors on the battery management system for IIT Bombay Racing&apos;s next car.
+            Leading the junior design engineers on the battery management system for IIT Bombay Racing&apos;s next car.
           </p>
         </div>
       </section>
