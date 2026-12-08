@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 /*
  * A 4×4 island-style FPGA fabric, drawn after ogFPGA: logic tiles (LUT4 + FF),
  * switch boxes where routing channels cross, and 32 I/O pads around the edge.
- * On load a configuration chain shifts through every tile; afterwards nets are
+ * A configuration chain shifts through every tile on load; afterwards nets are
  * routed between pads and tiles. Each tile is a project.
+ *
+ * ambient     – route random nets in the background
+ * interactive – tiles are links; hovering one routes a net to it
+ * active      – externally selected tile (e.g. from the work index)
  */
 
 export type FabricTile = {
@@ -144,47 +148,38 @@ const chainIndex = new Map(chainOrder.map(([r, c], i) => [`${r}-${c}`, i]));
 
 type Net = { id: number; d: string; len: number; target: number };
 
-const NARROW = "(max-width: 700px)";
-const subscribeNarrow = (cb: () => void) => {
-  const mq = window.matchMedia(NARROW);
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
-};
-
-// Die-photo style callouts: [label, label anchor x, label y, target x, target y]
-const notesLeft: Array<[string, number, number, number]> = [
-  ["CONFIG CHAIN IN", 95, 16, 95],
-  ["ROUTING CHANNEL", 205, 28, 205],
-  ["I/O PAD ×32", 410, 10, 410],
-];
-const notesRight: Array<[string, number, number, number]> = [
-  ["SWITCH BOX", 150, 495, 150],
-  ["LOGIC TILE", 315, 460, 315],
-  ["LUT4 → FF", 476, 438, 447],
-];
-
 const TRACKS = [-12, -6, 0, 6, 12];
 
-export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
-  const [active, setActive] = useState<number | null>(null);
-  const narrow = useSyncExternalStore(
-    subscribeNarrow,
-    () => window.matchMedia(NARROW).matches,
-    () => false,
-  );
-  const annotate = !narrow;
+export default function Fabric({
+  tiles,
+  ambient = true,
+  interactive = true,
+  active = null,
+  onActive,
+  className = "",
+  label = "Interactive FPGA fabric. Each logic tile links to a project.",
+}: {
+  tiles: FabricTile[];
+  ambient?: boolean;
+  interactive?: boolean;
+  active?: number | null;
+  onActive?: (index: number | null) => void;
+  className?: string;
+  label?: string;
+}) {
   const [nets, setNets] = useState<Net[]>([]);
   const [hits, setHits] = useState<Record<number, number>>({});
-  const figureRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
 
   useEffect(() => {
+    if (!ambient) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = true;
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
     });
-    if (figureRef.current) observer.observe(figureRef.current);
+    if (rootRef.current) observer.observe(rootRef.current);
 
     const timers = new Set<ReturnType<typeof setTimeout>>();
     const later = (fn: () => void, ms: number) => {
@@ -217,36 +212,28 @@ export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
       later(() => setNets((current) => current.filter((net) => net.id !== id)), 2900);
     };
 
+    let interval: ReturnType<typeof setInterval> | undefined;
     const start = setTimeout(() => {
       spawn();
-      const interval = setInterval(spawn, 1100);
-      timers.add(interval as unknown as ReturnType<typeof setTimeout>);
+      interval = setInterval(spawn, 1150);
     }, 2200);
 
     return () => {
       clearTimeout(start);
-      timers.forEach((t) => {
-        clearTimeout(t);
-        clearInterval(t as unknown as ReturnType<typeof setInterval>);
-      });
+      if (interval) clearInterval(interval);
+      timers.forEach((t) => clearTimeout(t));
       observer.disconnect();
     };
-  }, [tiles.length]);
+  }, [ambient, tiles.length]);
 
-  const activeTile = active === null ? null : tiles[active];
   const activeRoute =
     active === null
       ? null
-      : routeFromPad(pads[(N * 2 * 3) + Math.floor(active / N) * 2], Math.floor(active / N), active % N, 0);
+      : routeFromPad(pads[N * 2 * 3 + Math.floor(active / N) * 2], Math.floor(active / N), active % N, 0);
 
   return (
-    <figure className="fabric" ref={figureRef}>
-      <svg
-        aria-label="Interactive diagram of a 4 by 4 FPGA fabric. Each logic tile links to a project."
-        className="fabric-svg"
-        role="group"
-        viewBox={annotate ? `-150 0 ${SIZE + 300} ${SIZE}` : `0 0 ${SIZE} ${SIZE}`}
-      >
+    <div className={`fabric ${className}`} ref={rootRef}>
+      <svg aria-label={label} className="fabric-svg" role="group" viewBox={`0 0 ${SIZE} ${SIZE}`}>
         <defs>
           <pattern height="10" id="fabric-grid" patternUnits="userSpaceOnUse" width="10">
             <path className="fabric-grid-line" d="M10 0H0V10" fill="none" />
@@ -255,7 +242,6 @@ export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
         <rect className="fabric-die" height={SIZE} width={SIZE} x="0" y="0" />
         <rect fill="url(#fabric-grid)" height={SIZE} width={SIZE} x="0" y="0" />
 
-        {/* Routing channels: five tracks per channel */}
         <g className="fabric-tracks">
           {Array.from({ length: N + 1 }, (_, k) =>
             TRACKS.map((o) => (
@@ -267,16 +253,14 @@ export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
           )}
         </g>
 
-        {/* Switch boxes */}
         <g className="fabric-sb">
           {Array.from({ length: N + 1 }, (_, i) =>
             Array.from({ length: N + 1 }, (_, j) => (
-              <rect height="30" key={`${i}-${j}`} rx="2" width="30" x={channel(i) - 15} y={channel(j) - 15} />
+              <rect height="30" key={`${i}-${j}`} width="30" x={channel(i) - 15} y={channel(j) - 15} />
             )),
           )}
         </g>
 
-        {/* I/O pads */}
         <g className="fabric-pads">
           {pads.map((pad) => {
             const rect = padRect(pad);
@@ -284,14 +268,12 @@ export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
           })}
         </g>
 
-        {/* Configuration chain */}
         <path
           className="fabric-chain"
           d={chainPath}
           style={{ ["--chain-len" as string]: chainLength } as CSSProperties}
         />
 
-        {/* Live nets */}
         <g className="fabric-nets">
           {nets.map((net) => (
             <g key={net.id} style={{ ["--len" as string]: net.len } as CSSProperties}>
@@ -307,7 +289,6 @@ export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
           )}
         </g>
 
-        {/* Logic tiles */}
         {Array.from({ length: N * N }, (_, i) => {
           const r = Math.floor(i / N);
           const c = i % N;
@@ -315,17 +296,13 @@ export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
           const x = tileX(c);
           const y = tileY(r);
           const order = chainIndex.get(`${r}-${c}`) ?? 0;
-          const className = [
-            "fabric-tile",
-            active === i ? "is-active" : "",
-            tile ? "" : "is-empty",
-          ].join(" ");
+          const className = ["fabric-tile", active === i ? "is-active" : "", tile ? "" : "is-empty"].join(" ");
 
           const body = (
             <g className={className} style={{ animationDelay: `${300 + order * 85}ms` }}>
-              <rect className="tile-box" height={TILE} rx="3" width={TILE} x={x} y={y} />
+              <rect className="tile-box" height={TILE} width={TILE} x={x} y={y} />
               {hits[i] !== undefined && (
-                <rect className="tile-flash" height={TILE} key={hits[i]} rx="3" width={TILE} x={x} y={y} />
+                <rect className="tile-flash" height={TILE} key={hits[i]} width={TILE} x={x} y={y} />
               )}
               <text className="tile-site" x={x + 5} y={y + 11}>
                 X{c}Y{r}
@@ -336,95 +313,26 @@ export default function Fabric({ tiles }: { tiles: FabricTile[] }) {
               <rect className="tile-cell" height="9" width="20" x={x + 10} y={y + 52} />
               <rect className="tile-cell" height="9" width="12" x={x + 36} y={y + 52} />
               <line className="tile-wire" x1={x + 30} x2={x + 36} y1={y + 56.5} y2={y + 56.5} />
-              <text className="tile-cell-label" x={x + 12} y={y + 59}>
-                LUT4
-              </text>
-              <text className="tile-cell-label" x={x + 38} y={y + 59}>
-                FF
-              </text>
             </g>
           );
 
-          const href = tile?.href ?? "#ordering";
+          if (!interactive) return <g key={i}>{body}</g>;
+
           return (
             <Link
-              aria-label={tile ? `${tile.title}: ${tile.summary}` : "Empty tile: reserved for your team"}
-              href={href}
+              aria-label={tile ? `${tile.title}: ${tile.summary}` : "Empty tile, reserved for your team"}
+              href={tile?.href ?? "#contact"}
               key={i}
-              onBlur={() => setActive(null)}
-              onFocus={() => setActive(i)}
-              onMouseEnter={() => setActive(i)}
-              onMouseLeave={() => setActive(null)}
+              onBlur={() => onActive?.(null)}
+              onFocus={() => onActive?.(i)}
+              onMouseEnter={() => onActive?.(i)}
+              onMouseLeave={() => onActive?.(null)}
             >
               {body}
             </Link>
           );
         })}
-
-        <text className="fabric-label" x="26" y={SIZE - 24}>
-          HP-2028 · 4×4 CLB · 32 I/O
-        </text>
-
-        {annotate && (
-          <g aria-hidden="true" className="fabric-notes">
-            {notesLeft.map(([label, y, tx, ty]) => (
-              <g key={label}>
-                <text textAnchor="end" x={-14} y={y + 3.5}>
-                  {label}
-                </text>
-                <line x1={-10} x2={0} y1={y} y2={y} />
-                <polyline className="on-die" points={`0,${y} ${Math.max(4, tx - 24)},${y} ${tx},${ty}`} />
-                <circle cx={tx} cy={ty} r="2.6" />
-              </g>
-            ))}
-            {notesRight.map(([label, y, tx, ty]) => (
-              <g key={label}>
-                <text x={SIZE + 14} y={y + 3.5}>
-                  {label}
-                </text>
-                <line x1={SIZE + 10} x2={SIZE} y1={y} y2={y} />
-                <polyline className="on-die" points={`${SIZE},${y} ${Math.min(SIZE - 4, tx + 24)},${y} ${tx},${ty}`} />
-                <circle cx={tx} cy={ty} r="2.6" />
-              </g>
-            ))}
-          </g>
-        )}
       </svg>
-
-      <figcaption className="fabric-caption">
-        <p className="fabric-title">Simplified Block Diagram</p>
-        <div className="fabric-readout" aria-live="polite">
-          {activeTile ? (
-            <>
-              <span className="readout-site">
-                X{(active ?? 0) % N}Y{Math.floor((active ?? 0) / N)} · {activeTile.note}
-              </span>
-              <span>
-                <strong>{activeTile.title}.</strong> {activeTile.summary}
-              </span>
-            </>
-          ) : active !== null ? (
-            <>
-              <span className="readout-site">
-                X{active % N}Y{Math.floor(active / N)} · unprogrammed
-              </span>
-              <span>
-                <strong>Reserved.</strong> This tile is waiting for whatever your team is building. See
-                Ordering Information.
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="readout-site">16 sites · 15 programmed</span>
-              <span>Each logic tile is a project. Point at one to route a net to it; click to open its application note.</span>
-            </>
-          )}
-          <span className="fabric-status">
-            <span aria-hidden="true" className="status-led" />
-            DONE
-          </span>
-        </div>
-      </figcaption>
-    </figure>
+    </div>
   );
 }

@@ -1,25 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
-import "@fontsource/ibm-plex-mono/600.css";
+import "@fontsource-variable/big-shoulders-display";
+import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/martian-mono";
+import "@fontsource/instrument-serif/400";
+import "@fontsource/instrument-serif/400-italic";
 import SiteShell from "@/components/SiteShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Harshvardhan Patil · HP-2028 datasheet",
+    default: "Harshvardhan Patil, digital hardware",
     template: "%s · Harshvardhan Patil",
   },
   description:
-    "Harshvardhan Patil, Electrical Engineering at IIT Bombay. FPGA, VLSI, computer architecture and embedded systems, written up as a datasheet.",
+    "Harshvardhan Patil, Electrical Engineering at IIT Bombay. FPGA, VLSI, computer architecture and embedded systems.",
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#d9d8d3" },
-    { media: "(prefers-color-scheme: dark)", color: "#1b1c1f" },
-  ],
+  themeColor: "#08080a",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

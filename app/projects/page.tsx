@@ -1,57 +1,46 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Sheet from "@/components/Sheet";
-import { categories, noteNumber, projects } from "@/lib/projects";
+import Contact from "@/components/Contact";
+import { type FabricTile } from "@/components/Fabric";
+import WorkIndex, { type WorkItem } from "@/components/WorkIndex";
+import { noteNumber, projects } from "@/lib/projects";
 
 export const metadata: Metadata = {
-  title: "Application notes",
-  description:
-    "Every project as an application note: FPGA and digital design, VLSI, computer architecture, embedded systems, analog and ML.",
+  title: "Work",
+  description: "Every project: FPGA and digital design, VLSI, computer architecture, embedded systems, analog and ML.",
 };
+
+const tiles: FabricTile[] = projects.map((project) => ({
+  code: project.code,
+  title: project.title,
+  summary: project.summary,
+  href: `/projects/${project.slug}`,
+  note: noteNumber(project.slug),
+}));
+
+const work: WorkItem[] = projects.map((project) => {
+  const years = project.period.match(/20\d\d/g);
+  return {
+    slug: project.slug,
+    title: project.title,
+    discipline: project.category,
+    year: years ? years[years.length - 1] : project.period,
+    status: project.status?.split(" ·")[0],
+  };
+});
 
 export default function ProjectsPage() {
   return (
-    <main className="doc-stack">
-      <Sheet docline="SLHP001A – DECEMBER 2026" page={1} part="HP-2028 Application Notes">
-        <header className="an-head">
-          <p className="an-kind">Application Notes Index</p>
-          <h1 className="an-title">HP-2028 Application Notes</h1>
-          <p className="an-author">
-            {projects.length} notes. Each covers the problem, how the design works, and what it taught me.
-          </p>
-        </header>
-
-        {categories.map((category) => {
-          const items = projects.filter((project) => project.category === category);
-          if (items.length === 0) return null;
-          return (
-            <div className="notes-group" key={category}>
-              <h2 className="h4">{category}</h2>
-              <table className="tbl tbl-notes">
-                <tbody>
-                  {items.map((project) => (
-                    <tr key={project.slug}>
-                      <td className="nowrap mono">
-                        <Link href={`/projects/${project.slug}`}>{noteNumber(project.slug)}</Link>
-                      </td>
-                      <td>
-                        <Link className="notes-title" href={`/projects/${project.slug}`}>
-                          {project.title}
-                        </Link>
-                        <span className="notes-summary">{project.summary}</span>
-                      </td>
-                      <td className="nowrap notes-date">
-                        {project.period}
-                        {project.status ? <em>{project.status}</em> : null}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          );
-        })}
-      </Sheet>
+    <main id="top">
+      <section className="section section-first">
+        <div className="section-head">
+          <p className="label">(All work · {projects.length})</p>
+          <h1 className="section-title">
+            Things I&apos;ve <em>built</em>
+          </h1>
+        </div>
+        <WorkIndex items={work} tiles={tiles} />
+      </section>
+      <Contact />
     </main>
   );
 }
